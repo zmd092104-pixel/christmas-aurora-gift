@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>冬日极光礼盒 · Merry Christmas</title>
+  <meta name="description" content="输入你的名字，解锁专属 3D 极光粒子礼盒、雪花粒子圣诞树与星空之心。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23040b18'/%3E%3Cpath d='M32 7l5.8 16.2L54 25.5 41.2 35.8 45 52 32 42.8 19 52l3.8-16.2L10 25.5l16.2-2.3z' fill='%23ffd978'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 3D WebGL Stage -->
+  <main id="stage" aria-label="3D 极光圣诞粒子动画舞台"></main>
+
+  <!-- Name Gate Overlay (must enter a name before unlocking main content) -->
+  <section class="gate" id="nameGate" aria-labelledby="gateTitle" aria-modal="true" role="dialog">
+    <div class="gate__card">
+      <div class="gate__emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="28" stroke="url(#emblemRing)" stroke-width="0.9" stroke-opacity="0.55"/>
+          <path d="M32 10V54M10 32H54M16.5 16.5L47.5 47.5M47.5 16.5L16.5 47.5" stroke="url(#emblemSnow)" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M32 16L28 20M32 16L36 20M32 48L28 44M32 48L36 44M16 32L20 28M16 32L20 36M48 32L44 28M48 32L44 36" stroke="url(#emblemSnow)" stroke-width="1.25" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="4" fill="#ffe6a3"/>
+          <defs>
+            <linearGradient id="emblemRing" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a8dcff"/>
+              <stop offset="0.5" stop-color="#ffd978"/>
+              <stop offset="1" stop-color="#9cc9ff"/>
+            </linearGradient>
+            <linearGradient id="emblemSnow" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#eef7ff"/>
+              <stop offset="0.55" stop-color="#ffd978"/>
+              <stop offset="1" stop-color="#a8dcff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <p class="gate__eyebrow">WINTER AURORA GIFT</p>
+      <h1 class="gate__title" id="gateTitle">极光星愿礼盒</h1>
+      <p class="gate__desc">请先输入你的名字，拆开这份在雪夜极光下为你准备的冬日惊喜</p>
+
+      <form class="gate__form" id="gateForm" novalidate>
+        <label class="sr-only" for="visitorName">你的名字</label>
+        <div class="gate__field-wrap">
+          <input
+            class="gate__input"
+            id="visitorName"
+            name="visitorName"
+            type="text"
+            maxlength="24"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="请输入你的名字..."
+            aria-describedby="gateError"
+            required
+          >
+        </div>
+        <p class="gate__error" id="gateError" role="alert" aria-live="polite"></p>
+        <button class="gate__submit" id="gateSubmit" type="submit">
+          <span>开启专属冬日惊喜</span>
+          <svg class="gate__arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10H15.5M15.5 10L10.8 5.3M15.5 10L10.8 14.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Top Minimal HUD (shown only after entering name) -->
+  <header class="hud-top is-hidden" id="hudTop">
+    <button class="hud-name" id="changeNameBtn" type="button" title="点击重新输入名字">
+      <span class="hud-name__dot" aria-hidden="true"></span>
+      <span class="hud-name__label">FOR</span>
+      <span class="hud-name__value" id="hudNameValue"></span>
+    </button>
+
+    <div class="hud-actions" role="toolbar" aria-label="场景控制">
+      <button class="hud-btn" id="snowBtn" type="button" aria-pressed="true">雪花：繁盛</button>
+      <button class="hud-btn" id="audioBtn" type="button" aria-pressed="true">音乐：开</button>
+      <button class="hud-btn" id="replayBtn" type="button">重播</button>
+    </div>
+  </header>
+
+  <!-- Cinematic Stage Caption (Video 1 Merry Christmas + personalized Heart blessing) -->
+  <section class="caption is-hidden" id="stageCaption" aria-live="polite">
+    <div class="caption__tree" id="captionTree">
+      <p class="caption__merry">Merry Christmas</p>
+      <p class="caption__personal" id="captionTreeName"></p>
+    </div>
+    <div class="caption__heart" id="captionHeart">
+      <p class="caption__heart-name" id="captionHeartName"></p>
+      <p class="caption__heart-sub">愿漫天雪花与星光，都为你如约而至</p>
+    </div>
+  </section>
+
+  <!-- Gift Box interactive hint -->
+  <p class="gift-hint is-hidden" id="giftHint">点击礼盒可立即拆开 · 拖动画面可 360° 欣赏</p>
+
+  <!-- Bottom Minimal Chapter Bar (shown only after entering name) -->
+  <nav class="hud-bottom is-hidden" id="hudBottom" aria-label="章节切换">
+    <div class="chapter-pill">
+      <button class="chapter-btn is-active" data-act="gift" type="button">星光礼盒</button>
+      <button class="chapter-btn" data-act="tree" type="button">极光圣诞树</button>
+      <button class="chapter-btn" data-act="heart" type="button">星空之心</button>
+      <span class="chapter-sep" aria-hidden="true"></span>
+      <button class="chapter-btn chapter-btn--icon" id="pauseBtn" type="button" aria-label="暂停动画">暂停</button>
+    </div>
+  </nav>
+
+  <script src="bundle.js"></script>
+</body>
+</html>
